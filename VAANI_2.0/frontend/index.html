@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VAANI 2.0 — AI Voice Assistant & Engineering Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/style.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="mesh-bg"></div>
+
+<!-- Mic permission gate -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="micon">🎙️</div>
+    <h3>Start VAANI 2.0</h3>
+    <p>VAANI is an autonomous voice assistant for computer science &amp; engineering. Speaks 17 languages, controls your desktop, and builds <strong>PowerPoint presentations, Excel spreadsheets &amp; PDF reports</strong> directly by voice.</p>
+    <div class="gate-warn" id="gateWarn">⚠️ <strong>Microphone setup:</strong> Click Start and select <strong>Allow</strong> for speech recognition.</div>
+    <button class="start-btn" id="allowBtn">🎙️ Start VAANI</button>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-text">
+        <div class="logo">VAANI</div>
+        <div class="logo-sub">2.0 · CSE Major Project</div>
+      </div>
+    </div>
+
+    <nav class="nav-group">
+      <div class="nav-label">Workspace</div>
+      <button class="nav-btn active" data-view="assistant" data-title="Assistant" data-sub="Continuous voice &amp; text command center">
+        <span class="icon">🎙️</span> Assistant
+      </button>
+      <button class="nav-btn" data-view="docs" data-title="Document Studio" data-sub="Autonomous PPT, Excel &amp; PDF generation">
+        <span class="icon">📁</span> Doc Studio
+      </button>
+      <button class="nav-btn" data-view="code" data-title="Code &amp; Algorithm Studio" data-sub="CSE Algorithm synthesis &amp; live execution sandbox">
+        <span class="icon">💻</span> Code Studio
+      </button>
+      <button class="nav-btn" data-view="notes" data-title="Notes &amp; Tasks" data-sub="Voice-managed notes, tasks &amp; PDF export">
+        <span class="icon">🗒️</span> Notes &amp; Tasks
+      </button>
+      <button class="nav-btn" data-view="reminders" data-title="Reminders" data-sub="Time-based voice reminders with notifications">
+        <span class="icon">⏰</span> Reminders
+      </button>
+      <button class="nav-btn" data-view="dashboard" data-title="Analytics Dashboard" data-sub="Usage stats from your real command history">
+        <span class="icon">📊</span> Dashboard
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="lang-select-wrap">
+        <label>Voice Language</label>
+        <select id="langSelect"></select>
+      </div>
+      <div class="free-pill">⚡ Offline Brain · 100% Free</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="pageTitle">Assistant</div>
+        <div class="page-sub" id="pageSub">Voice &amp; text command center</div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Live Hardware Telemetry HUD -->
+        <div class="hud-bar">
+          <button class="sound-pill-btn" id="pauseToggleBtn" title="Pause or Resume microphone (Spacebar)">⏸️ Pause Mic</button>
+          <button class="sound-pill-btn danger-pill" id="stopSpeakBtn" title="Stop speaking instantly" style="display:none;">⏹️ Stop Voice</button>
+          <button class="sound-pill-btn" id="micSyncBtn" title="Re-sync microphone session">🔄 Mic Sync</button>
+          <span class="hud-metric" id="hudCpu">CPU --%</span>
+          <span class="hud-metric" id="hudRam">RAM --%</span>
+          <button class="sound-pill-btn" id="soundToggle">🔊 Sound: ON</button>
+        </div>
+
+        <div class="status-pill" id="statusPill">
+          <span class="sdot idle" id="sdot"></span>
+          <span id="statusLabel">Idle</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 1. Assistant view ── -->
+    <section class="view active" id="view-assistant">
+      <div class="assistant-grid">
+        <div class="hero">
+          <div class="orb-wrapper s-idle" id="orbWrapper">
+            <div class="orb-rings"></div>
+            <div class="orb-pulse"></div>
+            <div class="orb"><span class="orb-icon">🎙️</span></div>
+          </div>
+          <div class="live-txt" id="liveTxt">Say "Hi Vaani" or speak a command directly</div>
+
+          <div class="quick-commands">
+            <button class="qc-btn special" data-cmd="create a ppt on Artificial Intelligence with 4 slides">📙 PPT: AI System</button>
+            <button class="qc-btn special" data-cmd="create an excel sheet for monthly project budget">📗 Excel: Project Budget</button>
+            <button class="qc-btn special" data-cmd="create a pdf report on Cloud Computing">📕 PDF: Cloud Report</button>
+            <button class="qc-btn" data-cmd="what is virtual memory">❓ Virtual Memory</button>
+            <button class="qc-btn" data-cmd="explain acid properties in dbms">❓ ACID Properties</button>
+            <button class="qc-btn" data-cmd="write python code for binary search">💻 Binary Search Code</button>
+            <button class="qc-btn" data-cmd="write python code for quicksort">💻 QuickSort Code</button>
+            <button class="qc-btn" data-cmd="system status">⚡ System Diagnostics</button>
+            <button class="qc-btn" data-cmd="what time is it">🕐 Time &amp; Date</button>
+            <button class="qc-btn" data-cmd="weather today">🌦 Weather</button>
+            <button class="qc-btn" data-cmd="what is 256 divided by 8">🧮 Calculate</button>
+            <button class="qc-btn" data-cmd="add a note finish final project report">📝 Add Note</button>
+          </div>
+
+          <div class="input-row">
+            <input class="ti" id="ti" type="text" placeholder="Type or say: 'create a ppt on Machine Learning', 'what is deadlock', 'code for quicksort'…"/>
+            <button class="send-btn" id="sendBtn">Send ↑</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Command Stream</div>
+          <div class="conv" id="conv">
+            <div class="bub v">Greetings! Say <strong>"Hi Vaani"</strong> or speak any command. You can ask me to build <strong>PowerPoint Presentations, Excel Spreadsheets, PDF reports</strong>, synthesize CSE code, check system diagnostics, or answer 50+ viva questions.</div>
+          </div>
+          <button class="clear-link" id="clearLog">Clear conversation</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 2. Document Studio view ── -->
+    <section class="view" id="view-docs">
+      <div class="doc-wizard-grid">
+        <!-- PPT Wizard Card -->
+        <div class="wizard-card pptx">
+          <div class="wz-head">
+            <span class="wz-icon">📙</span>
+            <div>
+              <h3>PowerPoint (.pptx)</h3>
+              <p>Autonomous 16:9 widescreen presentation generator</p>
+            </div>
+          </div>
+          <div class="wz-inputs">
+            <input type="text" id="pptTopicInput" placeholder="Topic e.g. 'Cybersecurity Architecture'"/>
+            <select id="pptSlidesInput">
+              <option value="3">3 Slides (Quick Overview)</option>
+              <option value="4" selected>4 Slides (Standard Presentation)</option>
+              <option value="5">5 Slides (Comprehensive)</option>
+              <option value="6">6 Slides (Deep Dive)</option>
+            </select>
+          </div>
+          <button class="wz-btn pptx" id="pptGenBtn">⚡ Create Presentation</button>
+        </div>
+
+        <!-- Excel Wizard Card -->
+        <div class="wizard-card xlsx">
+          <div class="wz-head">
+            <span class="wz-icon">📗</span>
+            <div>
+              <h3>Excel Spreadsheet (.xlsx)</h3>
+              <p>Workbooks with formulas, borders &amp; styling</p>
+            </div>
+          </div>
+          <div class="wz-inputs">
+            <input type="text" id="xlsxTopicInput" placeholder="Topic e.g. 'Student Examination Grades'"/>
+            <input type="text" id="xlsxHeadersInput" placeholder="Columns (optional): Name, OS, DBMS, Total"/>
+          </div>
+          <button class="wz-btn xlsx" id="xlsxGenBtn">⚡ Create Spreadsheet</button>
+        </div>
+
+        <!-- PDF Wizard Card -->
+        <div class="wizard-card pdf">
+          <div class="wz-head">
+            <span class="wz-icon">📕</span>
+            <div>
+              <h3>Technical Report (.pdf)</h3>
+              <p>Publication-ready multi-page report with tables</p>
+            </div>
+          </div>
+          <div class="wz-inputs">
+            <input type="text" id="pdfTopicInput" placeholder="Topic e.g. 'Internet of Things Architecture'"/>
+          </div>
+          <button class="wz-btn pdf" id="pdfGenBtn">⚡ Create PDF Report</button>
+        </div>
+      </div>
+
+      <!-- Generated Documents Gallery -->
+      <div class="card" style="margin-top:24px;">
+        <div class="card-head">
+          <div>
+            <h2>📁 Generated Documents Archive</h2>
+            <div class="hint">Instant browser previews &amp; 1-click download files</div>
+          </div>
+          <div class="doc-filter-bar">
+            <button class="doc-filter-btn active" data-filter="all">All</button>
+            <button class="doc-filter-btn" data-filter="pptx">📙 Presentations</button>
+            <button class="doc-filter-btn" data-filter="xlsx">📗 Spreadsheets</button>
+            <button class="doc-filter-btn" data-filter="pdf">📕 PDF Reports</button>
+            <span class="doc-count-badge" id="docCountBadge">0 Files</span>
+          </div>
+        </div>
+
+        <div class="doc-gallery-grid" id="docGalleryList"></div>
+      </div>
+    </section>
+
+    <!-- ── 3. CSE Code Studio view ── -->
+    <section class="view" id="view-code">
+      <div class="code-studio-layout">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>💻 Algorithm &amp; Code Synthesizer</h2>
+              <div class="hint">Generate, explain, and execute CSE algorithms in real-time</div>
+            </div>
+          </div>
+
+          <div class="code-controls-row">
+            <div class="control-group">
+              <label>Preset Algorithms</label>
+              <select id="algoPresetSelect"></select>
+            </div>
+            <div class="control-group">
+              <label>Target Language</label>
+              <select id="codeLangSelect">
+                <option value="python" selected>Python 3</option>
+                <option value="javascript">JavaScript (ES6)</option>
+                <option value="cpp">C++ (STL)</option>
+                <option value="java">Java 17</option>
+              </select>
+            </div>
+            <div class="control-group flex-fill">
+              <label>Custom Topic / Function Prompt</label>
+              <input type="text" id="codePromptInput" placeholder="e.g. 'binary search', 'fibonacci dp', 'reverse linked list'"/>
+            </div>
+            <button class="add-btn" id="codeGenBtn" style="align-self:flex-end;">⚡ Synthesize</button>
+          </div>
+
+          <!-- Code Display Box -->
+          <div class="code-editor-card">
+            <div class="cec-head">
+              <span class="cec-title" id="codeDisplayTitle">Binary Search (Python)</span>
+              <div class="cec-actions">
+                <span class="badge-pill" id="codeComplexityBadge">Time: O(log N) | Space: O(1)</span>
+                <button class="run-code-btn" id="codeRunBtn">▶ Run Code</button>
+              </div>
+            </div>
+            <pre class="code-snippet-pre"><code id="codeSnippetArea"># Code will appear here...</code></pre>
+            <div class="code-expl-footer" id="codeExplText">Algorithm explanation will appear here.</div>
+          </div>
+
+          <!-- Terminal Output Widget -->
+          <div class="terminal-widget">
+            <div class="term-head">
+              <div class="term-dots"><span class="td-r"></span><span class="td-y"></span><span class="td-g"></span></div>
+              <span class="term-title">Execution Terminal Sandbox (Python 3.x)</span>
+            </div>
+            <div class="term-output" id="codeTerminalOutput">
+              <span class="term-dim">Click "▶ Run Code" above to execute this script in real time.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 4. Notes & Tasks view ── -->
+    <section class="view" id="view-notes">
+      <div class="module-grid">
+        <div class="card">
+          <div class="card-head">
+            <div><h2>🗒️ Notes</h2><div class="hint">Say "add a note ..." or type below</div></div>
+            <button class="export-notes-btn" id="exportNotesBtn">📄 Export PDF</button>
+          </div>
+          <div class="add-row">
+            <input type="text" id="noteInput" placeholder="Write a quick note…"/>
+            <button class="add-btn" id="noteAddBtn">Add</button>
+          </div>
+          <div class="list" id="notesList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div><h2>✅ Tasks / To-do</h2><div class="hint">Say "add task ..." or "complete task 1"</div></div>
+          </div>
+          <div class="add-row">
+            <input type="text" id="todoInput" placeholder="Add a task…"/>
+            <button class="add-btn" id="todoAddBtn">Add</button>
+          </div>
+          <div class="list" id="todosList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 5. Reminders view ── -->
+    <section class="view" id="view-reminders">
+      <div class="card" style="max-width:680px;">
+        <div class="card-head">
+          <div><h2>⏰ Reminders</h2><div class="hint">Say "remind me to ... at 6 pm", or set one manually</div></div>
+        </div>
+        <div class="add-row">
+          <input type="text" id="remInput" placeholder="What should I remind you about?"/>
+          <input type="datetime-local" id="remTime"/>
+          <button class="add-btn" id="remAddBtn">Set</button>
+        </div>
+        <div class="list" id="remList"></div>
+      </div>
+    </section>
+
+    <!-- ── 6. Dashboard view ── -->
+    <section class="view" id="view-dashboard">
+      <div class="stat-row">
+        <div class="stat-card"><div class="num" id="statTotal">0</div><div class="lbl">Total Commands</div></div>
+        <div class="stat-card"><div class="num" id="statSuccess">0%</div><div class="lbl">Success Rate</div></div>
+        <div class="stat-card"><div class="num" id="statLatency">0 ms</div><div class="lbl">Avg Response Time</div></div>
+        <div class="stat-card"><div class="num" id="statLangs">0</div><div class="lbl">Languages Used</div></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="card">
+          <div class="card-head"><h2>Activity — Last 7 Days</h2></div>
+          <div class="chart-box"><canvas id="activityChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Top Command Types</h2></div>
+          <div class="chart-box"><canvas id="intentChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Recent Commands</h2></div>
+        <table class="recent-table">
+          <thead><tr><th>Command</th><th>Intent</th><th>Language</th><th>Status</th><th>Latency</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/commands.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/doc_studio.js"></script>
+<script src="js/code_studio.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
